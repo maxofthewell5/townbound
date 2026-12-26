@@ -2565,11 +2565,11 @@ function newName(name, id = idOf(name)) { const was = kid(id), k = join(name, id
 async function bring() {
   if (!/^#TOWNS?[01]-/.test(location.hash)) return; const text = location.hash; history.replaceState(null, '', location.pathname); const r = await openCode(text).catch(() => null), got = []; if (!r) return; const all = r.all ? r.q.k : [{ n: r.q.n, w: r.q.w, o: r.q.o, c: [r.q.c] }]; await line;
   for (const x of Array.isArray(all) ? all.slice(0, 20) : []) {
-    const k = newName(neat(tidy(x.n))); if (!k) continue; try { await load(k.id); } catch { } const q = tidy({ w: x.w || {}, o: x.o }), a = store.get(mineOf(k.id)) || {}; let n = 0; store.set(mineOf(k.id), { ...a, wons: { ...q.w, ...a.wons }, open: a.open || (q.o ? 1 : 0) });
+    const k = newName(neat(tidy(x.n))); if (!k) continue; try { await load(k.id); } catch { } if (/^Player \d$/.test(k.name)) cardOf(k.id).old = 1; /* an old save file without a name: whoever built it can claim it */ const q = tidy({ w: x.w || {}, o: x.o }), a = store.get(mineOf(k.id)) || {}; let n = 0; store.set(mineOf(k.id), { ...a, wons: { ...q.w, ...a.wons }, open: a.open || (q.o ? 1 : 0) });
     for (const c of (x.c || []).slice(0, 6).map(vetCity).filter(Boolean)) { const d = docOf(c.world, k.id), old = savedCity(c.world, k.id); if (old && (old.seed === c.seed ? old.month >= c.month : old.pop || old.best)) continue; const o = { ...c, at: +c.at || Date.now(), by: BY, on: 0 }; store.set(keyOf(c.world, k.id), o); if (cloud.city[d]) agree(d, cloud.city[d], 0); cloudSave(o, k.id); n++; }
     if (crew.who === k.id && !ui.playing) openKid(k.id); if (n) got.push(k.name);
   }
-  keep(); if (got.length) ui.note = `Moved here: ${got.join(', ')}.`; if (ui.front === 'who' && !ui.playing) whoCard();
+  keep(); if (got.length) ui.note = `Moved here: ${[...new Set(got)].join(', ')}.`; if (ui.front === 'who' && !ui.playing) whoCard();
 }
 </script>
 <script>
@@ -3080,7 +3080,7 @@ function start() {
   // on the screen with the names, the list stays fresh while somebody is there
   const f = $('front'); let seenAt = Date.now(); f.addEventListener('pointerdown', () => { ui.hold = 1; seenAt = Date.now(); }); for (const k of ['pointerup', 'pointercancel']) addEventListener(k, () => { setTimeout(() => { ui.hold = 0; }, 60); }); setInterval(() => { if (!document.hidden && !ui.playing && ui.front === 'who' && !opening && cloud.state === 'on' && Date.now() - seenAt < 600000) roll().then(whoCard, () => { }); }, 20000);
   cloud.news = () => { if (cloud.state === 'on') { if (ui.playing) ui.wons = { ...cloud.kids[crew.who]?.wons, ...ui.wons }; else if (crew.who) openKid(crew.who); sweep(); } if (ui.playing) return; if (ui.front === 'who') whoCard(); else if (ui.front === 'home') homeKeys(); };
-  cloudStart(); bring(); document.fonts?.ready?.then(() => { if (ui.playing) measure(); }); requestAnimationFrame(loop);
+  cloudStart(); bring(); addEventListener('hashchange', () => { if (/^#TOWN/.test(location.hash) && ui.playing) { closeWin(); showFront('who'); } bring(); }); document.fonts?.ready?.then(() => { if (ui.playing) measure(); }); requestAnimationFrame(loop);
 }
 start();
 </script>
